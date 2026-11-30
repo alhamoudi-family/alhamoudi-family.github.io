@@ -92,6 +92,7 @@
     .pill{font-size:16px;padding:8px 15px}
     .pane{padding:10px 8px;border-radius:20px}
   }
+.ctk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;background:#5f7a4a;color:#fff;font-size:13px;font-weight:800;margin-inline-start:6px;vertical-align:middle;flex:none}
 </style>
 </head>
 <body>
@@ -226,6 +227,7 @@ var TREE_URL='https://raw.githubusercontent.com/alhamoudi-family/alhamoudi-famil
 
 var DATA_URL='https://raw.githubusercontent.com/alhamoudi-family/alhamoudi-family.github.io/main/data.json';
 var HOOK_URL='https://baytalqasid.app.n8n.cloud/webhook/family-tree-note';
+var CT_URL='https://raw.githubusercontent.com/alhamoudi-family/alhamoudi-family.github.io/main/contacts.json';var CT={};function ctOk(p){return !!CT[p]}function ctMark(){var s=document.createElement('span');s.className='ctk';s.textContent='✓';s.title='معلومات الاتصال مسجّلة';return s}
 var PRIV_URL='https://baytalqasid.app.n8n.cloud/webhook/family-tree-private';
 var PHONE_RE=/[0-9\u0660-\u0669+][0-9\u0660-\u0669+\s-]{6,}/g;
 var kidsDraft=[{name:'',kids:[]}];
@@ -299,6 +301,7 @@ function matches(){
 }
 function pillFor(r){
   var p=el('div','pill'+(r.depth<4?' top':'')+(sel===r.path?' sel':'')+(hasNote(r.path)?' noted':''),r.name);
+  if(ctOk(r.path))p.appendChild(ctMark());
   p.onclick=function(){sel=r.path;depth=99;render()};
   return p;
 }
@@ -518,7 +521,7 @@ function renderMob(r,keep){
     $('mSonsLbl').textContent=hits.length?('نتائج البحث ('+hits.length+')'):'لا نتائج';
     hits.slice(0,60).forEach(function(c){
       var b=el('button','mrow');
-      b.appendChild(el('span',null,c.name));
+      b.appendChild(el('span',null,c.name));if(ctOk(c.path))b.appendChild(ctMark());
       b.appendChild(el('span','kidn',c.chain.slice().reverse().slice(0,2).join(' بن ')));
       b.onclick=function(){query='';$('q').value='';sel=c.path;render();window.scrollTo(0,0)};
       rows.appendChild(b);
@@ -529,7 +532,7 @@ function renderMob(r,keep){
   $('mSonsLbl').textContent=kids.length?('الأبناء ('+kids.length+') — اضغط للدخول'):'لا أبناء مدرجون — افتح «البطاقة» لإضافة ابن';
   kids.forEach(function(c){
     var b=el('button','mrow'+(c.kids.length?'':' leaf'));
-    b.appendChild(el('span',null,c.name));
+    b.appendChild(el('span',null,c.name));if(ctOk(c.path))b.appendChild(ctMark());
     if(hasNote(c.path))b.appendChild(el('span','note-dot'));
     if(c.kids.length){
       b.appendChild(el('span','kidn',c.kids.length+' / '+c.total));
@@ -801,6 +804,7 @@ fetch(TREE_URL+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).th
   if(location.hash.length>1){try{var h=decodeURIComponent(location.hash.slice(1));if(byPath[h])sel=h}catch(e){}}
   index.forEach(function(r){if(r.depth<4&&r.kids.length)open[r.path]=1});
   render();
+  fetch(CT_URL+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.paths){CT=j.paths;render()}}).catch(function(){});
   return fetch(DATA_URL+'?t='+Date.now());
 }).then(function(res){return res&&res.ok?res.json():null}).then(function(j){
   if(!j)return;
