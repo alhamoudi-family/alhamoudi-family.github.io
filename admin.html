@@ -164,6 +164,7 @@
     <div class="row" style="justify-content:space-between">
       <h2>أرقام العائلة — خاصة بك</h2>
       <span id="privStatus" class="muted"></span>
+      <button id="privRelink" type="button" style="min-height:36px;padding:6px 14px;font-size:14px">ربط الجميع بالشجرة</button>
     </div>
     <div id="tgBox" style="background:#e1eecc;border:2px solid #ccdbb2;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
       <div class="row" style="justify-content:space-between">
@@ -577,7 +578,12 @@ function waOpen(w,ph,msg){var d=String(ph).replace(/\D/g,'').replace(/^964/,'').
 var PRIV='https://baytalqasid.app.n8n.cloud/webhook/family-tree-private';
 var phoneBy={};
 function nmKey(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+function relinkAll(){var b=$('privRelink');if(!b)return;b.disabled=true;b.textContent='جارٍ الربط…';
+  fetch(PRIV,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:K(),action:'relink'})})
+   .then(function(r){return r.json()}).then(function(){setTimeout(function(){b.disabled=false;b.textContent='ربط الجميع بالشجرة';loadPrivate()},6000)})
+   .catch(function(){b.disabled=false;b.textContent='تعذّر — أعد المحاولة'})}
 function loadPrivate(){
+  if($('privRelink'))$('privRelink').onclick=relinkAll;
   var box=$('privList');if(!box)return;
   box.innerHTML='<p class="muted">جارٍ التحميل…</p>';
   fetch(PRIV,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:K(),action:'list'})})
@@ -595,6 +601,10 @@ function loadPrivate(){
        var nm=document.createElement('b');nm.textContent=c.by||'—';
        var pth=document.createElement('span');pth.className='who';pth.textContent=String(c.path||'').split(' / ').slice(-2).join(' ← ')+' — '+String(c.at||'').slice(0,10);var iv=tgInvited[String(c.phone).replace(/\D/g,'')];if(iv&&iv.at)pth.textContent+=' — آخر دعوة: '+String(iv.at).slice(0,10);
        info.appendChild(nm);info.appendChild(pth);
+       if(c.fullName){var lk=document.createElement('span');lk.className='who';
+         if(c.treePath){lk.textContent='✓ مربوط بالشجرة: '+String(c.treePath).split(' / ').slice(-4).join(' ← ');lk.style.color='#4f6b3c'}
+         else{lk.textContent='⚠ غير مربوط: '+({many:'الاسم يطابق أكثر من شخص',none:'الاسم غير موجود في الشجرة',short:'الاسم أقل من ثلاثة'}[c.linkStatus]||'لم يُفحص بعد');lk.style.color='#a0522d'}
+         info.appendChild(lk)}
        var tel=String(c.phone).replace(/[^0-9+]/g,'');
        var wa=tel.replace(/^\+/,'').replace(/^0/,'964');
        var links=document.createElement('div');links.className='row';
