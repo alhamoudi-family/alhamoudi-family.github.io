@@ -43,8 +43,8 @@
   <div class="muted">أهلاً بك. اكتب معلوماتك ليتواصل معك القائمون على شجرة عشائر الحمودي. هذه المعلومات خاصة، لا تُنشر للعامة ولا يراها غيرهم.</div>
   <form class="box white" id="f" novalidate>
     <div class="field">
-      <label for="fName">الاسم الرباعي <span class="req">*</span></label>
-      <input id="fName" autocomplete="name" placeholder="اسمك واسم أبيك وجدك وجد أبيك">
+      <label for="fName">الاسم الثلاثي على الأقل <span class="req">*</span></label>
+      <input id="fName" autocomplete="name" placeholder="اسمك واسم أبيك واسم جدك، والرباعي أفضل">
     </div>
     <div class="field">
       <label for="fPhone">رقم الهاتف <span class="req">*</span></label>
@@ -72,6 +72,7 @@
   function $(id){return document.getElementById(id)}
   function ar2en(s){return String(s||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)})}
   var pre=q.get('name')||q.get('n')||'';
+  if(!pre&&q.get('p')){pre=String(q.get('p')).split(' / ').slice(-4).reverse().filter(function(x){return !/^عشير/.test(x)}).map(function(x){return x.replace(/\s*\(.*?\)\s*/g,' ').trim()}).join(' ')}
   try{var sv=JSON.parse(localStorage.getItem('ft-contact')||'{}');$('fName').value=pre||sv.n||'';$('fPhone').value=sv.p||'';$('fAddr').value=sv.a||''}catch(e){$('fName').value=pre}
   $('bLoc').onclick=function(){
     if(!navigator.geolocation){$('locMsg').textContent='جهازك لا يدعم إرسال الموقع، اكتب العنوان بدلاً منه.';return}
@@ -85,8 +86,9 @@
     ev.preventDefault();
     var n=$('fName').value.replace(/\s+/g,' ').trim(),ph=ar2en($('fPhone').value).replace(/[^\d+]/g,''),a=$('fAddr').value.trim(),wa=ar2en($('fWa').value).replace(/[^\d+]/g,'');
     ['fName','fPhone','fAddr'].forEach(function(i){$(i).classList.remove('bad')});
-    var words=n.split(' ').filter(function(w){return w&&w!=='بن'&&w!=='ابن'});
-    if(words.length<4){$('fName').classList.add('bad');$('err').textContent='اكتب اسمك الرباعي: اسمك واسم أبيك وجدك وجد أبيك.';$('fName').focus();return}
+    var words=n.replace(/[^ء-ي\s]/g,' ').split(' ').filter(function(w){return w&&w!=='بن'&&w!=='ابن'});
+    var tk=[];for(var i=0;i<words.length;i++){if(/^(عبد|ابو|أبو|ام|أم)$/.test(words[i])&&i+1<words.length){tk.push(words[i]+words[i+1]);i++}else tk.push(words[i])}
+    if(tk.length<3){$('fName').classList.add('bad');$('err').textContent='اكتب اسمك الثلاثي على الأقل: اسمك واسم أبيك واسم جدك.';$('fName').focus();return}
     var d=ph.replace(/^\+?964/,'0');if(d.length===10&&d[0]==='7')d='0'+d;
     if(!/^07\d{9}$/.test(d)&&d.replace(/\D/g,'').length<10){$('fPhone').classList.add('bad');$('err').textContent='اكتب رقم هاتف صحيحاً، مثل 07xxxxxxxxx';$('fPhone').focus();return}
     if(!a&&!loc){$('fAddr').classList.add('bad');$('err').textContent='اكتب عنوان سكنك أو أرسل موقعك الحالي.';$('fAddr').focus();return}
