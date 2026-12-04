@@ -815,5 +815,9 @@ fetch(TREE_URL+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).th
   pane.textContent='تعذّر تحميل بيانات الشجرة — حدّث الصفحة';
 });
 </script>
+<script src="print.js?v=1"></script>
+<script>
+document.getElementById('bPdf').onclick=function(){var r=byPath[sel]||ROOT;printFamilyTree(r.chain,{name:r.name,kids:r.kids})};
+</script>
 </body>
 </html>
