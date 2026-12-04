@@ -308,6 +308,7 @@ function person(r){
   if(ctOk(r.path)){cst.appendChild(ctMark());cst.appendChild(el('span',null,'معلومات الاتصال مسجّلة لدى إدارة الشجرة'))}
   else{cst.appendChild(el('span','muted','معلومات الاتصال غير مسجّلة بعد — '));var cl=el('a',null,'سجّلها من هنا');cl.href='contact.html?p='+encodeURIComponent(r.path);cst.appendChild(cl)}
   card.appendChild(cst);
+  if(r.kids.length){var pb=btn('sage','🖨 طباعة هذه العائلة أو حفظها PDF',function(){printFamilyTree(r.chain,{name:r.name,kids:r.kids})});pb.style.justifyContent='center';card.appendChild(pb)}
 
   var links=[],h=function(v){return String(v).replace(/^@/,'')},tel=function(v){return String(v).replace(/[^0-9+]/g,'')};
   if(info.phone)links.push(['اتصال','tel:'+tel(info.phone)]);
@@ -496,5 +497,6 @@ fetch(TREE_URL+'?t='+Date.now()).then(function(r){return r.json()}).then(functio
   return fetch(DATA_URL+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.approved){A=j.approved;if(!form)render()}});
 }).catch(function(){app.innerHTML='<p class="muted" style="text-align:center">تعذّر تحميل الشجرة — تأكد من الإنترنت ثم أعد فتح الصفحة.</p>'});
 </script>
+<script src="print.js?v=1"></script>
 </body>
 </html>
