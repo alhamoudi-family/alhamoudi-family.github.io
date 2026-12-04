@@ -180,6 +180,7 @@
     <button id="sKids">أظهر الأبناء</button>
     <button id="sUp">الأب</button>
     <button id="sJour">رحلة النسب</button>
+    <button id="sPrint">🖨 طباعة العائلة PDF</button>
   </div>
 </div>
 <div id="circ"><div class="crumbs" id="cCrumbs"></div><div class="info" id="cInfo"></div><div class="board" id="cBoard"></div><div class="tip" id="cTip"></div></div>
@@ -590,6 +591,12 @@ Promise.all([fetch(TREE_URL+'?t='+Date.now()).then(function(r){return r.json()})
   else{var k0=innerWidth<640?.6:.75;T={k:k0,x:innerWidth/2-ROOT.x*k0,y:(innerWidth<640?135:110)-ROOT.y*k0};apply();}
 }).catch(function(){$('load').textContent='تعذّر تحميل الشجرة — تأكد من الاتصال'});
 addEventListener('resize',function(){if(!sel)apply()});
+</script>
+<script src="print.js?v=1"></script>
+<script>
+(function(){var b=document.getElementById('sPrint');
+b.onclick=function(){if(!sel)return;var c=[],a=sel.parent;while(a){c.unshift(a.name);a=a.parent}printFamilyTree(c,sel)};
+setInterval(function(){b.style.display=(sel&&sel.kids&&sel.kids.length)?'':'none'},400);})();
 </script>
 </body>
 </html>
